@@ -953,3 +953,42 @@ h2, h3 {
 
 
 
+/* Code in blog posts, in the site's dark palette.
+   Hugo emits Chroma classes (markup.highlight.noClasses = false). */
+.prose code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+  background: var(--surface-alt);
+  color: var(--text);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+.prose .highlight {
+  margin: 0 0 1.25rem;
+}
+
+.prose .highlight pre {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  line-height: 1.55;
+}
+
+.prose .highlight pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.prose .chroma .c, .prose .chroma .c1, .prose .chroma .ch, .prose .chroma .cm, .prose .chroma .cs { color: var(--text-muted); font-style: italic; }
+.prose .chroma .s, .prose .chroma .s1, .prose .chroma .s2, .prose .chroma .sb, .prose .chroma .sd,
+.prose .chroma .se, .prose .chroma .si, .prose .chroma .sx { color: var(--accent-orange); }
+.prose .chroma .nt { color: var(--heading); }
+.prose .chroma .m, .prose .chroma .mi, .prose .chroma .mf, .prose .chroma .nv, .prose .chroma .nb,
+.prose .chroma .k, .prose .chroma .kc, .prose .chroma .kd, .prose .chroma .kn { color: var(--accent); }
+.prose .chroma .o, .prose .chroma .p { color: var(--text-secondary); }

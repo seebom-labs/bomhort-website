@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="404" viewBox="0 0 960 554" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">How SBOMs flow through BOMHort</title>
+  <desc id="d">SBOMs from a folder, an S3 bucket or CI uploads are picked up by the ingestion-watcher CronJob, queued, and processed by parsing-worker replicas that check OSV and package registries and write to ClickHouse. A daily cve-refresher re-checks known packages. The api-gateway reads ClickHouse and serves the dashboard, the read-only MCP server and scripts.</desc>
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#a9a9bd"/>
+    </marker>
+    <marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#8b8b9e"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="554" rx="12" fill="#16161e"/>
+
+  <!-- Sources -->
+  <text x="24" y="44" fill="#8b8b9e" font-size="13" font-weight="600" letter-spacing="1">YOUR SBOMS</text>
+  <g font-size="14" fill="#e0e0e6">
+    <rect x="24" y="64" width="170" height="44" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+    <text x="40" y="91">sboms/ folder</text>
+    <rect x="24" y="120" width="170" height="44" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+    <text x="40" y="147">S3 bucket</text>
+    <rect x="24" y="176" width="170" height="56" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+    <text x="40" y="200">CI pipelines</text>
+    <text x="40" y="220" fill="#8b8b9e" font-size="12">POST /sboms/upload</text>
+  </g>
+
+  <!-- BOMHort boundary -->
+  <rect x="228" y="30" width="512" height="500" rx="12" fill="none" stroke="#E8871E" stroke-opacity="0.55" stroke-dasharray="7 6"/>
+  <text x="246" y="54" fill="#E8871E" font-size="13" font-weight="600" letter-spacing="1">BOMHORT · ONE HELM CHART</text>
+
+  <!-- ingestion-watcher -->
+  <rect x="248" y="74" width="170" height="64" rx="8" fill="#1c1c24" stroke="#3a3a46"/>
+  <text x="264" y="100" fill="#f5f5fa" font-size="15" font-weight="600">ingestion-watcher</text>
+  <rect x="264" y="110" width="62" height="18" rx="4" fill="#24242e"/>
+  <text x="270" y="123" fill="#a9a9bd" font-size="11">CronJob</text>
+
+  <!-- queue -->
+  <rect x="444" y="91" width="96" height="30" rx="15" fill="#24242e" stroke="#3a3a46"/>
+  <text x="492" y="111" fill="#a9a9bd" font-size="12" text-anchor="middle">job queue</text>
+
+  <!-- parsing-worker replicas -->
+  <rect x="582" y="84" width="140" height="64" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+  <rect x="576" y="78" width="140" height="64" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+  <rect x="570" y="72" width="140" height="64" rx="8" fill="#1c1c24" stroke="#3a3a46"/>
+  <text x="584" y="98" fill="#f5f5fa" font-size="15" font-weight="600">parsing-worker</text>
+  <rect x="584" y="108" width="98" height="18" rx="4" fill="#24242e"/>
+  <text x="590" y="121" fill="#a9a9bd" font-size="11">N replicas</text>
+
+  <!-- ClickHouse cylinder -->
+  <path d="M398,252 v66 a86,16 0 0 0 172,0 v-66" fill="#102a2a" stroke="#1A8A8A" stroke-width="1.6"/>
+  <ellipse cx="484" cy="252" rx="86" ry="16" fill="#123333" stroke="#1A8A8A" stroke-width="1.6"/>
+  <text x="484" y="296" fill="#f5f5fa" font-size="15" font-weight="600" text-anchor="middle">ClickHouse</text>
+  <text x="484" y="316" fill="#a9a9bd" font-size="11" text-anchor="middle">packages, findings, licenses, VEX</text>
+
+  <!-- cve-refresher -->
+  <rect x="248" y="200" width="128" height="64" rx="8" fill="#1c1c24" stroke="#3a3a46"/>
+  <text x="262" y="226" fill="#f5f5fa" font-size="15" font-weight="600">cve-refresher</text>
+  <rect x="262" y="236" width="88" height="18" rx="4" fill="#24242e"/>
+  <text x="268" y="249" fill="#a9a9bd" font-size="11">CronJob, daily</text>
+
+  <!-- api-gateway -->
+  <rect x="404" y="400" width="160" height="58" rx="8" fill="#1c1c24" stroke="#3a3a46"/>
+  <text x="420" y="425" fill="#f5f5fa" font-size="15" font-weight="600">api-gateway</text>
+  <text x="420" y="445" fill="#a9a9bd" font-size="12">REST API, :8080</text>
+
+  <!-- External services -->
+  <text x="772" y="44" fill="#8b8b9e" font-size="13" font-weight="600" letter-spacing="1">OUTSIDE DATA</text>
+  <rect x="772" y="64" width="166" height="44" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+  <text x="788" y="91" fill="#e0e0e6" font-size="14">OSV.dev</text>
+  <rect x="772" y="120" width="166" height="56" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+  <text x="788" y="144" fill="#e0e0e6" font-size="14">Package registries</text>
+  <text x="788" y="164" fill="#8b8b9e" font-size="12">GitHub, npm, deps.dev</text>
+
+  <!-- Consumers -->
+  <text x="772" y="330" fill="#8b8b9e" font-size="13" font-weight="600" letter-spacing="1">WHO ASKS</text>
+  <g font-size="14">
+    <rect x="772" y="348" width="166" height="44" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+    <text x="788" y="375" fill="#e0e0e6">Dashboard, :8090</text>
+    <rect x="772" y="404" width="166" height="56" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+    <text x="788" y="428" fill="#e0e0e6">mcp-server</text>
+    <text x="788" y="448" fill="#8b8b9e" font-size="12">read-only, for AI agents</text>
+    <rect x="772" y="472" width="166" height="44" rx="8" fill="#1c1c24" stroke="#2e2e38"/>
+    <text x="788" y="499" fill="#e0e0e6">Scripts and CI</text>
+  </g>
+
+  <!-- Flows -->
+  <g fill="none" stroke="#a9a9bd" stroke-width="1.5" marker-end="url(#a)">
+    <path d="M194,86 C215,86 222,104 244,104"/>
+    <path d="M194,142 C220,142 222,112 244,110"/>
+    <path d="M194,204 C224,204 226,124 246,120"/>
+    <path d="M418,106 L440,106"/>
+    <path d="M540,106 L566,106"/>
+    <path d="M626,148 C626,200 560,214 530,236"/>
+    <path d="M376,232 C396,232 404,240 412,244"/>
+    <path d="M484,336 L484,396"/>
+    <path d="M564,420 C640,420 700,370 768,370"/>
+    <path d="M564,430 L768,432"/>
+    <path d="M564,442 C650,442 700,494 768,494"/>
+  </g>
+  <g fill="none" stroke="#8b8b9e" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#b)">
+    <path d="M710,90 C740,90 744,86 768,86"/>
+    <path d="M710,122 C744,122 744,146 768,146"/>
+  </g>
+
+  <!-- Flow labels -->
+  <g fill="#8b8b9e" font-size="11">
+    <text x="418" y="160">hash dedup, enqueue</text>
+    <text x="586" y="206">parse, match, store</text>
+    <text x="248" y="284">re-checks every known PURL</text>
+    <text x="492" y="372">SQL</text>
+    <text x="640" y="412">REST</text>
+    <text x="722" y="114">lookups</text>
+  </g>
+</svg>
