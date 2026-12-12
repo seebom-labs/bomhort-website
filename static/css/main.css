@@ -87,7 +87,7 @@ a:hover {
 }
 
 .topbar-inner {
-  min-height: 88px;
+  min-height: 64px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -114,14 +114,15 @@ a:hover {
 }
 
 .brand-mascot {
-  height: 92px !important;
+  height: 48px !important;
   width: auto;
-  margin: -14px 0;
+  margin: 0;
 }
 
 .brand span {
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
 .menu {
@@ -141,6 +142,7 @@ a:hover {
   border-radius: 6px;
   font-weight: 500;
   border: 1px solid transparent;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
 .menu a:hover {
@@ -150,7 +152,22 @@ a:hover {
 }
 
 .hero {
-  padding: 5.5rem 0 3.5rem;
+  position: relative;
+  isolation: isolate;
+  /* The glow is wider than the shell by design; clip it so it never adds a
+     horizontal scrollbar. */
+  overflow: hidden;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding: 5rem 0 4rem;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
 }
 
 .eyebrow {
@@ -163,19 +180,23 @@ a:hover {
 
 h1 {
   margin: 0.2rem 0 1rem;
-  line-height: 1.15;
-  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.12;
+  font-size: clamp(2.1rem, 4.6vw, 3.5rem);
+  letter-spacing: -0.01em;
   color: var(--heading);
+  text-wrap: balance;
 }
 
 h2, h3 {
   color: var(--heading);
+  text-wrap: balance;
 }
 
 .lead {
   max-width: 760px;
   color: var(--text-secondary);
   font-size: 1.1rem;
+  text-wrap: pretty;
 }
 
 .lead-note {
@@ -267,6 +288,11 @@ h2, h3 {
   border-radius: 8px;
   font-weight: 600;
   border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
 }
 
 .btn-primary {
@@ -329,9 +355,16 @@ h2, h3 {
 
 .card {
   padding: 1.2rem;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid rgba(var(--accent-orange-rgb), 0.22);
   background: linear-gradient(180deg, var(--surface) 0%, var(--surface-alt) 100%);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--accent-orange-rgb), 0.45);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9);
 }
 
 .card h2 {
@@ -650,8 +683,8 @@ h2, h3 {
   }
 
   .brand-mascot {
-    height: 64px !important;
-    margin: -8px 0;
+    height: 40px !important;
+    margin: 0;
   }
 
   .brand span {
@@ -707,7 +740,7 @@ h2, h3 {
   }
 
   .brand-mascot {
-    height: 56px !important;
+    height: 36px !important;
   }
 
   .footer-sandbox-logo {
@@ -953,3 +986,713 @@ h2, h3 {
 
 
 
+
+/* ---------------------------------------------------------------- */
+/* Home refresh: hero visual, pipeline, nav, motion, accessibility   */
+/* ---------------------------------------------------------------- */
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-orange);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--heading);
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  color: var(--heading);
+}
+
+/* Collapsible navigation (only when JS is available). */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.nav-toggle-bars {
+  display: grid;
+  gap: 4px;
+  width: 18px;
+}
+
+.nav-toggle-bars span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.menu a[aria-current="page"] {
+  color: var(--nav-link-hover);
+  border-color: rgba(var(--accent-orange-rgb), 0.45);
+  background: rgba(var(--accent-orange-rgb), 0.12);
+}
+
+/* Hero visual: floating mascot over a quick-start terminal. */
+.hero-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 8% -4%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(26, 138, 138, 0.35), rgba(178, 27, 52, 0.18) 55%, transparent 78%);
+  filter: blur(40px);
+}
+
+.hero-mascot {
+  position: relative;
+  z-index: 2;
+  width: min(300px, 62%);
+  height: auto;
+  margin-bottom: -2.4rem;
+  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.45));
+  animation: mascot-float 7s ease-in-out infinite;
+}
+
+.hero-terminal {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: linear-gradient(180deg, #191922 0%, #14141c 100%);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.terminal-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.terminal-dots span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #3a3a46;
+}
+
+.terminal-dots span:nth-child(1) { background: var(--brand-red); }
+.terminal-dots span:nth-child(2) { background: var(--accent-orange); }
+.terminal-dots span:nth-child(3) { background: var(--accent); }
+
+.terminal-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.copy-btn {
+  margin-left: auto;
+  padding: 0.25rem 0.6rem;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-btn:hover {
+  color: var(--heading);
+  border-color: var(--accent);
+}
+
+.hero-terminal pre {
+  margin: 0;
+  padding: 1rem 1.1rem 1.2rem;
+  overflow-x: auto;
+  font: 500 0.82rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #cdd1e0;
+}
+
+.hero-terminal code {
+  font: inherit;
+}
+
+.tok-comment {
+  color: #6d7185;
+}
+
+.tech-row {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+}
+
+.tech-row li {
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Section rhythm and headings. */
+.section {
+  padding: 4.5rem 0;
+}
+
+.section-head {
+  max-width: 640px;
+  margin-bottom: 0.5rem;
+}
+
+.section-head h2 {
+  margin: 0.15rem 0 0.7rem;
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+
+.section-lead {
+  margin: 0;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* Pipeline: ingest -> parse -> store -> govern. */
+.pipeline {
+  list-style: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2.2rem 0 0;
+  padding: 0;
+}
+
+.pipeline::before {
+  content: "";
+  position: absolute;
+  top: 1.55rem;
+  left: 6%;
+  right: 6%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(26, 138, 138, 0.55), rgba(232, 135, 30, 0.55), transparent);
+}
+
+.pipeline-step {
+  position: relative;
+  padding: 1.35rem 1.1rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+.pipeline-step h3 {
+  margin: 0.55rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.pipeline-step p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-orange-rgb), 0.4);
+  background: rgba(var(--accent-orange-rgb), 0.12);
+  color: var(--accent-orange);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--accent-orange-rgb), 0.28);
+  background: linear-gradient(135deg, rgba(26, 138, 138, 0.28), rgba(232, 135, 30, 0.18));
+}
+
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .card-grid .reveal:nth-child(2),
+  .js .pipeline-step:nth-child(2) { transition-delay: 0.06s; }
+
+  .js .card-grid .reveal:nth-child(3),
+  .js .pipeline-step:nth-child(3) { transition-delay: 0.12s; }
+
+  .js .pipeline-step:nth-child(4) { transition-delay: 0.18s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 3.5rem;
+  }
+
+  .hero-visual {
+    order: 2;
+    min-height: 0;
+  }
+
+  .hero-mascot {
+    width: min(240px, 55%);
+  }
+
+  .pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pipeline::before {
+    display: none;
+  }
+
+  .js .nav-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .js .site-nav {
+    display: none;
+    width: 100%;
+  }
+
+  .js .site-nav.is-open {
+    display: block;
+  }
+
+  .js .menu {
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .js .menu a {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: 2.5rem;
+  }
+
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Refinement: compact header, living surfaces, contributor space   */
+/* ---------------------------------------------------------------- */
+
+/* Scroll progress reads the page, not a fake number. */
+/* .topbar-inner is also a .content-shell; the generic 2.5rem padding is
+   defined later in this file and made the bar 128px tall. */
+.topbar .topbar-inner {
+  padding: 0.5rem 0;
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-orange));
+  pointer-events: none;
+}
+
+/* Dotted field behind the hero, masked so it fades instead of ending. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: -15% -20% 0;
+  z-index: -2;
+  background-image: radial-gradient(rgba(224, 224, 230, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 35%, #000 25%, transparent 78%);
+  mask-image: radial-gradient(closest-side at 50% 35%, #000 25%, transparent 78%);
+  pointer-events: none;
+}
+
+/* A slow conic border around the quick-start terminal. @property lets the
+   angle animate; browsers without it simply keep the static gradient. */
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.hero-terminal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--border-angle),
+      rgba(26, 138, 138, 0.8), rgba(232, 135, 30, 0.8),
+      rgba(178, 27, 52, 0.7), rgba(26, 138, 138, 0.8));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: border-spin 14s linear infinite;
+}
+
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+/* Cursor spotlight on cards: a soft highlight follows the pointer. */
+.card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, -20%),
+      rgba(232, 135, 30, 0.16), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+/* A light travels along the pipeline connector. */
+.pipeline::before {
+  background: linear-gradient(90deg, transparent, rgba(26, 138, 138, 0.55), rgba(232, 135, 30, 0.55), transparent);
+  background-size: 200% 100%;
+  animation: pipeline-flow 6s linear infinite;
+}
+
+@keyframes pipeline-flow {
+  to { background-position: -200% 0; }
+}
+
+.pipeline-step {
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.pipeline-step:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-orange-rgb), 0.45);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+/* Contributors get their own wide, padded strip instead of being squeezed
+   under the CTA text. */
+.contributors {
+  max-width: 920px;
+  margin: 3rem auto 0;
+  padding: 2rem 1.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.contributors-label {
+  margin: 0 0 1.2rem;
+}
+
+.contributors a {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.contributors a:hover {
+  border-color: rgba(var(--accent-orange-rgb), 0.5);
+  transform: translateY(-2px);
+}
+
+.contributors img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+  .contributors {
+    padding: 1.5rem 0.5rem 0;
+  }
+
+  .contributors a {
+    padding: 0.8rem;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Theme toggle and light palette                                   */
+/* ---------------------------------------------------------------- */
+
+/* Header actions sit to the right of the nav on desktop; on mobile they
+   stay beside the brand and the nav opens below them. */
+.topbar-inner {
+  justify-content: flex-start;
+}
+
+.brand {
+  order: 1;
+  margin-right: auto;
+}
+
+.site-nav {
+  order: 2;
+}
+
+.topbar-actions {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--heading);
+  border-color: var(--accent);
+}
+
+.theme-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.theme-toggle .icon-sun {
+  display: none;
+}
+
+[data-theme="light"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+[data-theme="light"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+/* The light palette keeps the same token names so every component follows
+   without a second stylesheet. The terminal stays dark on purpose. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-alt: #f0f0f6;
+  --border: #dedee8;
+  --dark: #1a1a22;
+
+  --accent: #0d6b6b;
+  --accent-hover: #095454;
+  --accent-orange: #a85a06;
+  --accent-orange-rgb: 168, 90, 6;
+  --accent-orange-hover: #8a4a05;
+
+  --nav-bg: #ffffff;
+  --nav-link: #55556a;
+  --nav-link-hover: #101018;
+  --nav-link-active-bg: rgba(13, 107, 107, 0.12);
+
+  --text: #26262f;
+  --text-secondary: #55556a;
+  --text-muted: #71717f;
+  --heading: #111118;
+
+  --status-success-bg: #e6f6ee;
+  --status-error-bg: #fbeaea;
+  --status-warning-bg: #fdf3e2;
+  --status-info-bg: #e6f4f4;
+}
+
+[data-theme="light"] body {
+  background: radial-gradient(circle at top, #eef1f7 0%, var(--bg) 45%);
+}
+
+[data-theme="light"] .band-surface {
+  background: linear-gradient(180deg, #f1f1f7 0%, #f8f8fc 100%);
+}
+
+[data-theme="light"] .band-accent {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(13, 107, 107, 0.14) 0%, transparent 55%),
+    radial-gradient(circle at 85% 100%, rgba(168, 90, 6, 0.1) 0%, transparent 55%),
+    linear-gradient(180deg, #eef6f5 0%, #f7f3ec 100%);
+  border-top-color: rgba(13, 107, 107, 0.3);
+}
+
+[data-theme="light"] .topbar {
+  box-shadow: 0 1px 0 rgba(17, 17, 24, 0.04);
+}
+
+[data-theme="light"] .hero-glow {
+  opacity: 0.5;
+}
+
+[data-theme="light"] .tech-row li {
+  background: rgba(17, 17, 24, 0.02);
+}
+
+[data-theme="light"] .card {
+  box-shadow: 0 12px 28px -26px rgba(17, 17, 24, 0.5);
+}
+
+[data-theme="light"] .card:hover {
+  box-shadow: 0 20px 44px -28px rgba(17, 17, 24, 0.5);
+}
+
+[data-theme="light"] .pipeline-step {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme="light"] .contributors a {
+  background: #ffffff;
+}
+
+[data-theme="light"] .footer-sandbox {
+  box-shadow: 0 1px 3px rgba(17, 17, 24, 0.1);
+}
+
+@media (max-width: 900px) {
+  .topbar-actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .site-nav {
+    order: 3;
+  }
+
+  .js .site-nav {
+    width: 100%;
+  }
+}

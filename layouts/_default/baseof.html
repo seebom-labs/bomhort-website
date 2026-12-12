@@ -2,13 +2,22 @@
 <html lang="en">
   <head>
     {{ partial "head.html" . }}
+    {{/* Adds .js before first paint so progressive enhancements (scroll
+         reveals, collapsible nav) never hide content when JS is unavailable. */}}
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     {{ partial "header.html" . }}
-    <main class="page-wrap">
+    <main class="page-wrap" id="main">
       {{ block "main" . }}{{ end }}
     </main>
     {{ partial "footer.html" . }}
+    <script src="/js/site.js" defer></script>
   </body>
 </html>
-

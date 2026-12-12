@@ -1,52 +1,75 @@
 {{ define "main" }}
 <section class="hero content-shell">
-  <p class="eyebrow">Open Source Software Supply Chain Security</p>
-  <h1>Kubernetes-native SBOM visualization &amp; governance at scale.</h1>
-  <p class="lead">
-    BOMHort ingests 1000+ SPDX and CycloneDX SBOMs, scans for vulnerabilities
-    via OSV, enforces license compliance, and applies VEX statements — all
-    visualized in a fast Angular dashboard backed by ClickHouse analytics.
-  </p>
-  <p class="lead-note">
-    Formerly known as <strong>SeeBOM</strong> — same project, same team, new name.
-  </p>
-  <p class="badge-row">
-    <a class="pill" href="https://openssf.org" rel="noopener">
-      <img class="pill-logo" src="/images/openssf-icon.svg" alt="OpenSSF logo" width="16" height="16">
-      <span>OpenSSF Sandbox Project</span>
-    </a>
-  </p>
-  <div class="cta-row">
-    <a class="btn btn-primary" href="{{ .Site.Params.githubRepo }}">
-      {{ partial "icon.html" (dict "name" "github" "class" "icon icon-btn" "label" "") }}
-      <span>View on GitHub</span>
-    </a>
-    <a class="btn btn-muted" href="https://docs.bomhort.dev/docs/getting-started/">
-      {{ partial "icon.html" (dict "name" "book-open" "class" "icon icon-btn" "label" "") }}
-      <span>Get started</span>
-    </a>
+  <div class="hero-copy">
+    <p class="eyebrow">Open Source Software Supply Chain Security</p>
+    <h1>Kubernetes-native SBOM visualization &amp; governance at scale.</h1>
+    <p class="lead">
+      BOMHort ingests 1000+ SPDX and CycloneDX SBOMs, scans for vulnerabilities
+      via OSV, enforces license compliance, and applies VEX statements - all
+      visualized in a fast Angular dashboard backed by ClickHouse analytics.
+    </p>
+    <p class="lead-note">
+      Formerly known as <strong>SeeBOM</strong> - same project, same team, new name.
+    </p>
+    <p class="badge-row">
+      <a class="pill" href="https://openssf.org" rel="noopener">
+        <img class="pill-logo" src="/images/openssf-icon.svg" alt="OpenSSF logo" width="16" height="16">
+        <span>OpenSSF Sandbox Project</span>
+      </a>
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="{{ .Site.Params.githubRepo }}">
+        {{ partial "icon.html" (dict "name" "github" "class" "icon icon-btn" "label" "") }}
+        <span>View on GitHub</span>
+      </a>
+      <a class="btn btn-muted" href="https://docs.bomhort.dev/docs/getting-started/">
+        {{ partial "icon.html" (dict "name" "book-open" "class" "icon icon-btn" "label" "") }}
+        <span>Get started</span>
+      </a>
+    </div>
+    <ul class="tech-row" aria-label="Built with">
+      <li>Go</li><li>Angular</li><li>ClickHouse</li><li>Kubernetes</li><li>Helm</li>
+    </ul>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <img class="hero-mascot" src="/images/bomhort-mascot.png" alt="" fetchpriority="high" decoding="async">
+    <div class="hero-terminal">
+      <div class="terminal-bar">
+        <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="terminal-title">quickstart</span>
+        <button class="copy-btn" type="button" data-copy="#quickstart">Copy</button>
+      </div>
+      <pre id="quickstart"><code><span class="tok-comment"># clone the repository and start the stack</span>
+git clone https://github.com/seebom-labs/BOMHort.git
+cd BOMHort
+make dev-up
+<span class="tok-comment"># UI  → http://localhost:8090
+# API → http://localhost:8080</span></code></pre>
+    </div>
   </div>
 </section>
 
 <section class="content-shell feature-block">
   <div class="card-grid">
-    <article class="card">
+    <article class="card reveal">
       <h2>
-        {{ partial "icon.html" (dict "name" "folder-open" "class" "icon icon-heading" "label" "") }}
+        <span class="card-icon">{{ partial "icon.html" (dict "name" "folder-open" "class" "icon icon-heading" "label" "") }}</span>
         <span>Ingestion &amp; Processing</span>
       </h2>
       <p>An ingestion watcher and scalable parsing workers process SBOM and VEX jobs with SHA256 deduplication and queue-based scaling. Auto-detects SPDX, CycloneDX, and in-toto attestation envelopes.</p>
     </article>
-    <article class="card">
+    <article class="card reveal">
       <h2>
-        {{ partial "icon.html" (dict "name" "shield-check" "class" "icon icon-heading" "label" "") }}
+        <span class="card-icon">{{ partial "icon.html" (dict "name" "shield-check" "class" "icon icon-heading" "label" "") }}</span>
         <span>Vulnerability Intelligence</span>
       </h2>
       <p>OSV batch lookups plus a daily CVE refresher continuously map newly disclosed CVEs back to affected projects — without re-scanning every SBOM.</p>
     </article>
-    <article class="card">
+    <article class="card reveal">
       <h2>
-        {{ partial "icon.html" (dict "name" "scale-balanced" "class" "icon icon-heading" "label" "") }}
+        <span class="card-icon">{{ partial "icon.html" (dict "name" "scale-balanced" "class" "icon icon-heading" "label" "") }}</span>
         <span>License Governance</span>
       </h2>
       <p>Ships with the CNCF Allowed Third-Party License Policy. Externalized policy and exception files classify permissive, copyleft, and unknown licenses without rebuilds.</p>
@@ -54,26 +77,56 @@
   </div>
 </section>
 
+<section class="content-shell section">
+  <div class="section-head reveal">
+    <p class="eyebrow">How it works</p>
+    <h2>One pipeline from raw documents to governed answers.</h2>
+    <p class="section-lead">Each stage is its own service, so ingestion scales without re-scanning stored SBOMs.</p>
+  </div>
+  <ol class="pipeline">
+    <li class="pipeline-step reveal">
+      <span class="step-num">01</span>
+      <h3>Ingest</h3>
+      <p>The watcher lists S3 buckets or a local path, hashes each document and enqueues only new content.</p>
+    </li>
+    <li class="pipeline-step reveal">
+      <span class="step-num">02</span>
+      <h3>Parse &amp; resolve</h3>
+      <p>Workers parse SPDX, CycloneDX and in-toto, resolve licenses, match OSV advisories and apply VEX.</p>
+    </li>
+    <li class="pipeline-step reveal">
+      <span class="step-num">03</span>
+      <h3>Store &amp; model</h3>
+      <p>ClickHouse keeps the history; the project read model de-duplicates SBOM versions into one view.</p>
+    </li>
+    <li class="pipeline-step reveal">
+      <span class="step-num">04</span>
+      <h3>Govern</h3>
+      <p>The Angular dashboard, license policy and MCP surface answer audit and CRA questions.</p>
+    </li>
+  </ol>
+</section>
+
 <div class="band band-surface">
   <section class="content-shell feature-block">
     <div class="card-grid">
-      <article class="card">
+      <article class="card reveal">
         <h2>
-          {{ partial "icon.html" (dict "name" "code-branch" "class" "icon icon-heading" "label" "") }}
+          <span class="card-icon">{{ partial "icon.html" (dict "name" "code-branch" "class" "icon icon-heading" "label" "") }}</span>
           <span>API &amp; UI</span>
         </h2>
         <p>19 stateless REST endpoints power a modern Angular 19 dashboard with global search, virtual scrolling, dark mode, and CSS-variable theming — all configurable without a rebuild.</p>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <h2>
-          {{ partial "icon.html" (dict "name" "database" "class" "icon icon-heading" "label" "") }}
+          <span class="card-icon">{{ partial "icon.html" (dict "name" "database" "class" "icon icon-heading" "label" "") }}</span>
           <span>Data Platform</span>
         </h2>
         <p>ClickHouse MergeTree tables and materialized views enable fast cross-project queries on PURLs, CVEs, licenses, and version skew across thousands of SBOMs.</p>
       </article>
-      <article class="card">
+      <article class="card reveal">
         <h2>
-          {{ partial "icon.html" (dict "name" "rocket" "class" "icon icon-heading" "label" "") }}
+          <span class="card-icon">{{ partial "icon.html" (dict "name" "rocket" "class" "icon icon-heading" "label" "") }}</span>
           <span>Deployment</span>
         </h2>
         <p>Run locally with Docker Compose or a Kind cluster, or deploy to production Kubernetes with Helm charts for the API, workers, UI, and CronJobs. S3-native SBOM ingestion by default.</p>
@@ -83,7 +136,7 @@
 </div>
 
 <section class="content-shell feature-block">
-  <div class="prose">
+  <div class="prose reveal">
     <h2>Built for SBOM management and Cyber Resilience Act readiness</h2>
     <p>
       New regulations like the EU <strong>Cyber Resilience Act (CRA)</strong> and
@@ -122,14 +175,13 @@
           <span>Contributor Ladder</span>
         </a>
       </div>
-      <div class="contributors">
-        <p class="contributors-label">Our contributors</p>
-        <a href="{{ .Site.Params.githubRepo }}/graphs/contributors" rel="noopener" aria-label="BOMHort contributors on GitHub">
-          <img src="https://contrib.rocks/image?repo=seebom-labs/BOMHort" alt="BOMHort contributors" loading="lazy">
-        </a>
-      </div>
+    </div>
+    <div class="contributors">
+      <p class="contributors-label">Our contributors</p>
+      <a href="{{ .Site.Params.githubRepo }}/graphs/contributors" rel="noopener" aria-label="BOMHort contributors on GitHub">
+        <img src="https://contrib.rocks/image?repo=seebom-labs/BOMHort" alt="BOMHort contributors" loading="lazy">
+      </a>
     </div>
   </section>
 </div>
 {{ end }}
-
